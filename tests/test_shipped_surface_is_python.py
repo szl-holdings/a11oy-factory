@@ -125,6 +125,7 @@ TS_MODULE_INVENTORY: dict[str, tuple[str, str | None, str]] = {
         "vertical-cell manifest compiler over src/lib/data/profile.json; "
         "a11oy_factory/compiler.py shares the name but is the Decision Cell Compiler",
     ),
+    "db-config.ts": (TS_ONLY, None, "fail-closed database config: strict production requires a PostgreSQL DATABASE_URL (gap G1)"),
     "db.ts": (TS_ONLY, None, "console database adapter (Neon or PGlite)"),
     "forge.ts": (TS_ONLY, None, "browser-stored scenario forge"),
     "frontier.ts": (TS_ONLY, None, "console frontier acceptance checks over vertical cells, ledger and forge"),
