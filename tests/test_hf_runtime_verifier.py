@@ -188,6 +188,21 @@ class RuntimeVerifierTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             verifier._assert_contract(health, distribution)
 
+    def test_ambiguous_profile_entries_are_rejected(self):
+        for extra in (None, "invalid", {}, {"id": 123, "decision": "ALLOW"}):
+            with self.subTest(extra=extra):
+                health, distribution = self.valid_contract()
+                distribution["profiles"].append(extra)
+                with self.assertRaisesRegex(RuntimeError, "Invalid public profile"):
+                    verifier._assert_contract(health, distribution)
+
+    def test_duplicate_profile_id_is_rejected(self):
+        health, distribution = self.valid_contract()
+        duplicate = dict(distribution["profiles"][0], extra="different metadata")
+        distribution["profiles"].append(duplicate)
+        with self.assertRaisesRegex(RuntimeError, "Duplicate public profile ID"):
+            verifier._assert_contract(health, distribution)
+
     def test_runtime_certification_cannot_be_inflated(self):
         health, distribution = self.valid_contract()
         health["factory_core"]["runtime_certified"] = True
