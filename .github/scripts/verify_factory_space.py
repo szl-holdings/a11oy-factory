@@ -172,11 +172,14 @@ def _assert_contract(
     profiles = distribution.get("profiles")
     if not isinstance(profiles, list):
         raise RuntimeError("/api/distribution is missing profiles.")
-    observed_profiles = {
-        str(profile.get("id"))
-        for profile in profiles
-        if isinstance(profile, dict) and profile.get("id")
-    }
+    observed_profiles: set[str] = set()
+    for profile in profiles:
+        if not isinstance(profile, dict) or not isinstance(profile.get("id"), str):
+            raise RuntimeError("Invalid public profile entry.")
+        profile_id = profile["id"]
+        if profile_id in observed_profiles:
+            raise RuntimeError("Duplicate public profile ID.")
+        observed_profiles.add(profile_id)
     if observed_profiles != EXPECTED_PROFILE_IDS:
         raise RuntimeError(
             "Unexpected profile set: "
