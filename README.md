@@ -36,6 +36,10 @@ This is not another model host, container wrapper, or second flagship. It is
 the trusted factory between frameworks/models and the CPU, CUDA, XPU, ROCm,
 Arm, cloud, edge, and future A11oy/KHIPU hardware that runs them.
 
+## Scope and data boundary
+
+A11oy Factory is the governed distribution layer for open-source AI software. It compiles exact upstream artifacts, target constraints, policy, evidence, and dependency relationships into deterministic distribution bundles. The README excerpt provides no patient data policy, PHI policy, or clinical-use boundary; clinical scope and clinical data handling are UNKNOWN. Unknown input or missing proof fails closed.
+
 ## Factory Core v1 — LIVE
 
 LIVE here means the in-repo CLI and library compiler; it is not a hosted
@@ -235,3 +239,14 @@ sanitized failure receipt, and the workflow retains that receipt even though
 the verification step exits nonzero.
 
 Estate on Hugging Face: models, datasets and Spaces are published under the [SZLHOLDINGS](https://huggingface.co/SZLHOLDINGS) org.
+
+
+
+## What this is NOT
+
+- Not a model host, container wrapper, or second flagship.
+- Not a hosted service: LIVE refers to the in-repo CLI and library compiler. The Hugging Face Space is private and runs an older published source revision, not `main`.
+- Not runtime-certified: a generated bundle states `runtime_certified: false` until hardware execution, current vulnerability evidence, compatibility testing, and a real cryptographic signer are attached.
+- Not a vulnerability scan or runtime certificate: candidate profiles preserve vulnerability state as `UNVERIFIED`, and integrity proof does not establish either.
+- The build plan is non-executing, and explicit artifact materialization performs no execution.
+- No PyPI release existed as of the excerpt's 2026-11-06 check; installation is from a checkout.
