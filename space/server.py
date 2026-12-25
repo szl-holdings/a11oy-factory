@@ -31,6 +31,10 @@ from a11oy_factory.jobs import JOBS, search_jobs
 from a11oy_factory.organs import act, roadmap
 
 HTML = HERE / "index.html"
+ASSET_PATHS = {
+    "/szl-holo-v2.css": ("szl-holo-v2.css", "text/css; charset=utf-8"),
+    "/szl-holo-v2.js": ("szl-holo-v2.js", "text/javascript; charset=utf-8"),
+}
 FACTORY_ROOT = APP_ROOT / "factory"
 CATALOG_PATH = FACTORY_ROOT / "catalog.json"
 PROFILE_ROOT = FACTORY_ROOT / "profiles"
@@ -221,14 +225,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
         dynamic = path.startswith("/api/roadmap/") or path.startswith("/api/distribution/profiles/")
-        ok = path in HTML_PATHS or path in STATIC_JSON_PATHS or dynamic
+        ok = path in HTML_PATHS or path in STATIC_JSON_PATHS or path in ASSET_PATHS or dynamic
         # HEAD also refuses an unbound source, as GET /readyz does.
         # Route existence alone is not release-readiness evidence.
         ready = _source_provenance().get("state") == "BOUND" if path == "/readyz" else True
         self.send_response(503 if path == "/readyz" and not ready else 200 if ok else 404)
         self.send_header(
             "Content-Type",
-            "text/html; charset=utf-8" if path in HTML_PATHS else "application/json; charset=utf-8",
+            "text/html; charset=utf-8"
+            if path in HTML_PATHS
+            else ASSET_PATHS[path][1]
+            if path in ASSET_PATHS
+            else "application/json; charset=utf-8",
         )
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -240,6 +248,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in HTML_PATHS:
                 self._send(200, HTML.read_bytes(), "text/html; charset=utf-8")
+                return
+            if path in ASSET_PATHS:
+                name, content_type = ASSET_PATHS[path]
+                try:
+                    body = (HERE / name).read_bytes()
+                except OSError:
+                    self._send(503, b"static asset unavailable\n", "text/plain; charset=utf-8")
+                    return
+                self._send(200, body, content_type)
                 return
             if path in ("/health", "/healthz", "/readyz"):
                 catalog = _catalog()
