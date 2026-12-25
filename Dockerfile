@@ -17,7 +17,7 @@ RUN groupadd --system --gid 10001 a11oy \
 COPY --chown=10001:10001 a11oy_factory ./a11oy_factory
 COPY --chown=10001:10001 factory ./factory
 COPY --chown=10001:10001 space/server.py ./server.py
-COPY --chown=10001:10001 space/index.html ./index.html
+COPY --chown=10001:10001 space/index.html space/szl-holo-v2.css space/szl-holo-v2.js ./
 
 USER 10001:10001
 EXPOSE 7860
