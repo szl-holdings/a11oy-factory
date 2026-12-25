@@ -42,7 +42,7 @@ class HologramAssetContractTests(unittest.TestCase):
                 {"space/server.py", "space/index.html", "space/szl-holo-v2.css", "space/szl-holo-v2.js"},
                 {path for path in copied if path.startswith("space/")},
             )
-            probe = r'''
+            probe = f'''
 import json
 import threading
 from http.client import HTTPConnection
@@ -54,7 +54,9 @@ root = Path.cwd()
 assert Path(server.__file__).parent == root
 assert Path(a11oy_factory.__file__).is_relative_to(root)
 assert not (root / "space").exists()
-for path, mime in server.ASSET_PATHS.items():
+expected_assets = {ASSETS!r}
+assert set(server.ASSET_PATHS) == set(expected_assets)
+for path, mime in expected_assets.items():
     assert (root / path[1:]).is_file(), path
 httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
 thread = threading.Thread(target=httpd.serve_forever)
@@ -67,16 +69,18 @@ def request(method, path):
     connection.close()
     return result
 try:
-    for path, (_name, mime) in server.ASSET_PATHS.items():
+    for path, mime in expected_assets.items():
         status, actual_mime, body = request("GET", path)
         assert (status, actual_mime) == (200, mime), (path, status, actual_mime)
         assert body == (root / path[1:]).read_bytes(), path
         status, actual_mime, body = request("HEAD", path)
         assert (status, actual_mime, body) == (200, mime, b""), path
     for path in ("/../server.py", "/%2e%2e/server.py", "/szl-holo-v2.js/extra"):
-        assert request("GET", path)[0] == 404, path
+        for method in ("GET", "HEAD"):
+            assert request(method, path)[0] == 404, (method, path)
     (root / "szl-holo-v2.js").unlink()
-    assert request("GET", "/szl-holo-v2.js")[0] == 503
+    for method in ("GET", "HEAD"):
+        assert request(method, "/szl-holo-v2.js")[0] == 503, method
 finally:
     httpd.shutdown()
     httpd.server_close()

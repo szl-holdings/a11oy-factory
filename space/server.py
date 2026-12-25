@@ -225,7 +225,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
         dynamic = path.startswith("/api/roadmap/") or path.startswith("/api/distribution/profiles/")
+        asset_available = True
+        if path in ASSET_PATHS:
+            try:
+                (HERE / ASSET_PATHS[path][0]).read_bytes()
+            except OSError:
+                asset_available = False
         ok = path in HTML_PATHS or path in STATIC_JSON_PATHS or path in ASSET_PATHS or dynamic
+        if path in ASSET_PATHS and not asset_available:
+            self._send(503, b"", "text/plain; charset=utf-8")
+            return
         # HEAD also refuses an unbound source, as GET /readyz does.
         # Route existence alone is not release-readiness evidence.
         ready = _source_provenance().get("state") == "BOUND" if path == "/readyz" else True
