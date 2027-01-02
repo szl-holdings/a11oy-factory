@@ -1,6 +1,8 @@
 import { canonicalJson, digestText } from "@/lib/hash";
 import type { DecisionStatus, EvidenceClass } from "@/lib/types";
 
+export { organReceiptHttpStatus } from "@/lib/organ-http";
+
 export type OrganId =
   | "N1" | "N2" | "N3" | "N4" | "N5" | "N6" | "N7" | "N8"
   | "N9" | "N10" | "N11" | "N12" | "N13" | "N14" | "N15"
@@ -382,7 +384,7 @@ export async function runOrgan(id: string, input: OrganInput = {}): Promise<Orga
 export const ORGAN_ENDPOINTS = [
   { method: "GET", path: "/api/a11oy/v1/organs", purpose: "catalog + recent runs" },
   { method: "GET", path: "/api/a11oy/v1/organs/{id}", purpose: "single organ contract" },
-  { method: "POST", path: "/api/a11oy/v1/organs/{id}", purpose: "execute organ, hashed receipt" },
+  { method: "POST", path: "/api/a11oy/v1/organs/{id}", purpose: "execute organ, hashed receipt; DENIED returns 403 with the receipt" },
   { method: "GET", path: "/api/a11oy/v1/organs/history", purpose: "process-local run log" },
 ] as const;
 

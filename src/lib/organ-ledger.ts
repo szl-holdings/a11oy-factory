@@ -1,5 +1,8 @@
 import { canonicalJson, digestText } from "@/lib/hash";
+import { readOrganApiReceipt } from "@/lib/organ-http";
 import type { OrganReceipt } from "@/lib/organs";
+
+export { readOrganApiReceipt };
 
 const STORAGE_KEY = "a11oy.organ-ledger.v1";
 
@@ -53,12 +56,14 @@ export async function runOrganViaApi(id: string, prompt: string): Promise<OrganR
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ prompt }),
   });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || `organ ${id} failed (${response.status})`);
+  const text = await response.text();
+  let body: unknown;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = text;
   }
-  const receipt = (await response.json()) as OrganReceipt;
-  if (receipt?.schema !== "szl.organ-run/v1") throw new Error("organ API did not return a receipt");
+  const receipt = readOrganApiReceipt(id, response.status, response.ok, body);
   appendOrganReceipt(receipt);
   return receipt;
 }

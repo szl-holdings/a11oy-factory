@@ -90,6 +90,11 @@ export function OrganWorkbench() {
           {error && <p className="text-sm text-fail">{error}</p>}
           {receipt && (
             <div className="space-y-3">
+              {receipt.status === "DENIED" && (
+                <p className="text-sm text-fail" role="status">
+                  DENIED
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <StatusChip value={receipt.status} />
                 <EvidenceChip value={receipt.evidence_class} />

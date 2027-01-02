@@ -137,6 +137,7 @@ TS_MODULE_INVENTORY: dict[str, tuple[str, str | None, str]] = {
     "hf-space-observation.ts": (TS_ONLY, None, "reads the generated Hub Space inventory"),
     "honest.ts": (TS_ONLY, None, "console honesty contract"),
     "ledger.ts": (TS_ONLY, None, "browser-stored hash-chained decision ledger"),
+    "organ-http.ts": (TS_ONLY, None, "organ POST HTTP status and receipt parsing for DENIED verdicts"),
     "organ-ledger.ts": (TS_ONLY, None, "browser-stored organ receipts"),
     "organs.ts": (
         PYTHON_COUNTERPART,
