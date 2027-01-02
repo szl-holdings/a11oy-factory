@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { organById, runOrgan } from "@/lib/organs";
+import { organById, organReceiptHttpStatus, runOrgan } from "@/lib/organs";
 
 export const Route = createFileRoute("/api/a11oy/v1/organs/$id")({
   server: {
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/a11oy/v1/organs/$id")({
           body = {};
         }
         const receipt = await runOrgan(params.id, body);
-        return Response.json(receipt, { status: receipt.status === "DENIED" ? 200 : 200 });
+        return Response.json(receipt, { status: organReceiptHttpStatus(receipt.status) });
       },
     },
   },
